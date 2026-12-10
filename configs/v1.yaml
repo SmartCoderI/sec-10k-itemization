@@ -1,0 +1,38 @@
+# V1 — Rule-Based Baseline configuration
+version: v1
+description: "Deterministic rule-based extraction using anchor detection and item-number regex"
+
+edgar:
+  target_types: ["10-K", "10-K/A"]
+
+anchors:
+  # Workiva iXBRL section anchor pattern: s + 32 hex chars
+  workiva_pattern: "s[0-9A-Fa-f]{32}"
+  # Max number of anchor-based candidates to consider
+  max_candidates: 500
+
+toc:
+  # Only scan first N bytes of HTML for TOC links
+  scan_window_bytes: 300000
+  # Min number of anchor hrefs in a window to consider it a TOC
+  min_toc_links: 5
+
+candidate:
+  # Plain-text window (chars) extracted after each anchor for heading detection
+  section_text_window: 400
+  # Score thresholds
+  min_score_item_number: 0.90    # direct "Item N" regex match
+  min_score_toc_keyword: 0.60    # TOC label keyword match
+  min_score_section_keyword: 0.50 # section text keyword match
+
+structure:
+  # Reject duplicate item assignments; keep highest-scoring candidate
+  deduplicate: true
+  # Drop items whose anchor is in the first N bytes (likely TOC self-links)
+  min_content_offset_bytes: 50000
+
+output:
+  # Include raw HTML (not plain text) in output values
+  output_format: html
+  # Encode HTML entities in output (false = leave decoded, matching GT scraping style)
+  encode_entities: false

@@ -1,0 +1,303 @@
+# Canonical 10-K Item definitions for fiscal years 2019-2022.
+# keywords: used for TOC-label and section-text matching (case-insensitive).
+# item_re: alternate regex patterns found in real filings (applied to first 400 chars of plain text after anchor).
+
+items:
+  item1:
+    number: "1"
+    title: "Business"
+    part: 1
+    required: true
+    keywords:
+      - business
+      - description of business
+      - general business
+      - our business
+      - company overview
+      - business overview
+      - business description
+      - business summary
+    item_re: "item\\s+1\\b(?!a|b)"
+
+  item1a:
+    number: "1A"
+    title: "Risk Factors"
+    part: 1
+    required: false
+    keywords:
+      - risk factors
+      - risks
+      - risk factor
+    item_re: "item\\s+1a\\b"
+
+  item1b:
+    number: "1B"
+    title: "Unresolved Staff Comments"
+    part: 1
+    required: false
+    keywords:
+      - unresolved staff comments
+      - unresolved comments
+    item_re: "item\\s+1b\\b"
+
+  item2:
+    number: "2"
+    title: "Properties"
+    part: 1
+    required: true
+    keywords:
+      - properties
+      - property
+    item_re: "item\\s+2\\b"
+
+  item3:
+    number: "3"
+    title: "Legal Proceedings"
+    part: 1
+    required: true
+    keywords:
+      - legal proceedings
+      - legal proceeding
+      - litigation
+      - legal matters
+    item_re: "item\\s+3\\b"
+
+  item4:
+    number: "4"
+    title: "Mine Safety Disclosures"
+    part: 1
+    required: true
+    keywords:
+      - mine safety
+      - mine safety disclosures
+      - executive officers  # many companies put this here as supplemental
+      - information about our executive officers
+    item_re: "item\\s+4\\b"
+
+  item5:
+    number: "5"
+    title: "Market for Registrant's Common Equity"
+    part: 2
+    required: true
+    keywords:
+      - market for registrant
+      - common equity
+      - equity securities
+      - issuer purchases
+      - stock information
+      - shareholder matters
+      - stockholder matters
+      - related stockholder matters
+      - related shareholder matters
+    item_re: "item\\s+5\\b"
+
+  item6:
+    number: "6"
+    title: "Selected Financial Data"
+    part: 2
+    required: false
+    keywords:
+      - selected financial data
+      - selected consolidated financial data
+      - selected financial information
+      - five year
+      - five-year
+    item_re: "item\\s+6\\b"
+
+  item7:
+    number: "7"
+    title: "Management's Discussion and Analysis"
+    part: 2
+    required: true
+    keywords:
+      - management's discussion
+      - management discussion
+      - results of operations
+      - financial condition
+      - md&a
+      - mda
+      - financial review
+      - operating results
+      - financial performance
+      - financial discussion
+    item_re: "item\\s+7\\b(?!a)"
+
+  item7a:
+    number: "7A"
+    title: "Quantitative and Qualitative Disclosures About Market Risk"
+    part: 2
+    required: false
+    keywords:
+      - quantitative and qualitative
+      - market risk
+      - quantitative disclosures
+      - qualitative disclosures
+    item_re: "item\\s+7a\\b"
+
+  item8:
+    number: "8"
+    title: "Financial Statements and Supplementary Data"
+    part: 2
+    required: true
+    keywords:
+      - financial statements
+      - consolidated financial statements
+      - report of independent registered
+      - supplementary data
+      - financial performance and strategic
+      - consolidated balance
+      - consolidated statements
+    item_re: "item\\s+8\\b"
+
+  item9:
+    number: "9"
+    title: "Changes in and Disagreements with Accountants"
+    part: 2
+    required: true
+    keywords:
+      - changes in and disagreements
+      - disagreements with accountants
+      - changes in disagreements
+    item_re: "item\\s+9\\b(?!a|b|c)"
+
+  item9a:
+    number: "9A"
+    title: "Controls and Procedures"
+    part: 2
+    required: true
+    keywords:
+      - controls and procedures
+      - internal control
+      - disclosure controls
+      - internal controls over financial reporting
+      - icfr
+    item_re: "item\\s+9a\\b"
+
+  item9b:
+    number: "9B"
+    title: "Other Information"
+    part: 2
+    required: true
+    keywords:
+      - other information
+      - other matters
+    item_re: "item\\s+9b\\b"
+
+  item9c:
+    number: "9C"
+    title: "Disclosure Regarding Foreign Jurisdictions that Prevent Inspections"
+    part: 2
+    required: false
+    keywords:
+      - foreign jurisdictions
+      - prevent inspections
+      - holding foreign companies
+    item_re: "item\\s+9c\\b"
+
+  item10:
+    number: "10"
+    title: "Directors, Executive Officers and Corporate Governance"
+    part: 3
+    required: true
+    keywords:
+      - directors
+      - executive officers
+      - corporate governance
+      - directors executive officers
+    item_re: "item\\s+10\\b"
+
+  item11:
+    number: "11"
+    title: "Executive Compensation"
+    part: 3
+    required: true
+    keywords:
+      - executive compensation
+      - compensation discussion
+      - compensation of executive
+      - named executive officers
+      - compensation
+    item_re: "item\\s+11\\b"
+
+  item12:
+    number: "12"
+    title: "Security Ownership of Certain Beneficial Owners and Management"
+    part: 3
+    required: true
+    keywords:
+      - security ownership
+      - beneficial owners
+      - beneficial ownership
+      - equity compensation plans
+      - securities ownership
+    item_re: "item\\s+12\\b"
+
+  item13:
+    number: "13"
+    title: "Certain Relationships and Related Transactions"
+    part: 3
+    required: true
+    keywords:
+      - certain relationships
+      - related transactions
+      - related party transactions
+      - related party
+    item_re: "item\\s+13\\b"
+
+  item14:
+    number: "14"
+    title: "Principal Accountant Fees and Services"
+    part: 3
+    required: true
+    keywords:
+      - principal accountant
+      - audit fees
+      - accountant fees
+      - accountant services
+      - auditor fees
+    item_re: "item\\s+14\\b"
+
+  item15:
+    number: "15"
+    title: "Exhibits and Financial Statement Schedules"
+    part: 4
+    required: true
+    keywords:
+      - exhibits
+      - financial statement schedules
+      - exhibit index
+      - list of exhibits
+    item_re: "item\\s+15\\b"
+
+  item16:
+    number: "16"
+    title: "Form 10-K Summary"
+    part: 4
+    required: false
+    keywords:
+      - form 10-k summary
+      - 10-k summary
+      - annual report summary
+    item_re: "item\\s+16\\b"
+
+  crossReference:
+    number: null
+    title: "Cross-Reference Index"
+    part: null
+    required: false
+    keywords:
+      - cross-reference
+      - cross reference
+      - 10-k index
+      - cross-reference index
+      - annual report on form 10-k index
+      - index to annual report
+
+  signatures:
+    number: null
+    title: "Signatures"
+    part: null
+    required: true
+    keywords:
+      - signatures
+      - signature page

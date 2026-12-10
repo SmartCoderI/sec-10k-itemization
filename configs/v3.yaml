@@ -1,0 +1,27 @@
+# V3 — Minimal AI-Assisted Extraction configuration
+# Extends V2 with optional LLM fallback for unresolved ambiguities.
+version: v3
+description: "V2 + LLM fallback for items that cannot be resolved deterministically"
+
+_base: v2.yaml
+
+llm:
+  enabled: true
+  # Conditions that trigger LLM invocation for a filing
+  triggers:
+    score_margin_below: 0.15     # top-2 candidates within this margin
+    unresolved_item_count: 2     # >= N items still unresolved after deterministic pass
+    conflicting_assignments: true
+    nonstandard_toc_labels: true
+
+  # What context to send to LLM (never send full filing)
+  context:
+    include_toc_labels: true
+    include_section_headings: true  # first 300 chars plain text per candidate
+    max_candidates_per_call: 10
+    max_prompt_chars: 6000
+
+  model: "gpt-4o-mini"           # override with LLM_MODEL env var
+  temperature: 0
+  max_tokens: 512
+  retry_attempts: 2
