@@ -3,6 +3,7 @@
 Usage:
     from itemization.pipeline import run_pipeline
     run_pipeline(filings_dir, output_dir, version="v1")
+    run_pipeline(filings_dir, output_dir, version="v2")
 
 The pipeline is intentionally stateless: each filing is processed
 independently so failures are isolated.
@@ -23,11 +24,15 @@ from .models import ExtractionResult
 log = logging.getLogger(__name__)
 
 
-def _process_one(args: tuple[Path, Path, Optional[Path]]) -> tuple[str, bool, str]:
+def _process_one(args: tuple[Path, Path, Optional[Path], str]) -> tuple[str, bool, str]:
     """Worker function (must be top-level for multiprocessing pickling)."""
-    filing_path, output_dir, config_path = args
+    filing_path, output_dir, config_path, version = args
     try:
-        result = extract_filing(filing_path, config_path=config_path)
+        if version == "v2":
+            from .v2_extractor import extract_filing_v2
+            result = extract_filing_v2(filing_path, config_path=config_path)
+        else:
+            result = extract_filing(filing_path, config_path=config_path)
         if result is None:
             return filing_path.stem, False, "no_10k_document"
         write_result(result, output_dir)
@@ -63,7 +68,7 @@ def run_pipeline(
     summary = {"total": len(filings), "ok": 0, "failed": 0, "statuses": {}}
     t0 = time.time()
 
-    args_list = [(f, output_dir, config_path) for f in filings]
+    args_list = [(f, output_dir, config_path, version) for f in filings]
 
     with Progress(
         SpinnerColumn(),
