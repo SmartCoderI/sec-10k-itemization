@@ -31,6 +31,9 @@ def _process_one(args: tuple[Path, Path, Optional[Path], str]) -> tuple[str, boo
         if version == "v2":
             from .v2_extractor import extract_filing_v2
             result = extract_filing_v2(filing_path, config_path=config_path)
+        elif version == "v3":
+            from .v3_extractor import extract_filing_v3
+            result = extract_filing_v3(filing_path, config_path=config_path)
         else:
             result = extract_filing(filing_path, config_path=config_path)
         if result is None:
