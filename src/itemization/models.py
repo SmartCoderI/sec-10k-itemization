@@ -17,6 +17,15 @@ ITEM_NAMES: list[str] = [
 
 ITEM_ORDER: dict[str, int] = {name: i for i, name in enumerate(ITEM_NAMES)}
 
+# Required items: expected in every 10-K (absence triggers LLM in V3 and flags in status)
+_REQUIRED_ITEMS_SET: frozenset[str] = frozenset([
+    "item1", "item1a", "item2", "item3", "item4",
+    "item5", "item7", "item8",
+    "item9", "item9a", "item9b",
+    "item10", "item11", "item12", "item13", "item14",
+    "item15", "signatures",
+])
+
 ITEM_PART: dict[str, int] = {
     "item1": 1, "item1a": 1, "item1b": 1, "item2": 1, "item3": 1, "item4": 1,
     "item5": 2, "item6": 2, "item7": 2, "item7a": 2, "item8": 2,

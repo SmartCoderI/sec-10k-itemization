@@ -32,7 +32,7 @@ from .heading_detector import find_heading_candidates
 from .structure_reconstructor import reconstruct
 from .boundary_detector import detect_and_extract
 from .normalizer import to_plain_text
-from .models import Candidate, ExtractionResult, ITEM_NAMES
+from .models import Candidate, ExtractionResult, ITEM_NAMES, _REQUIRED_ITEMS_SET
 from .v2_extractor import (
     _has_workiva_anchors,
     _build_part_zones,
@@ -47,13 +47,7 @@ _DEFAULT_CONFIG = Path(__file__).parent.parent.parent / "configs" / "canonical_i
 _DEFAULT_V3_CONFIG = Path(__file__).parent.parent.parent / "configs" / "v3.yaml"
 
 # Items that every 10-K is expected to contain; absence triggers LLM.
-_REQUIRED_ITEMS = frozenset([
-    "item1", "item1a", "item2", "item3", "item4",
-    "item5", "item7", "item8",
-    "item9", "item9a", "item9b",
-    "item10", "item11", "item12", "item13", "item14",
-    "item15", "signatures",
-])
+_REQUIRED_ITEMS = _REQUIRED_ITEMS_SET
 
 # Default trigger thresholds (overridden by v3.yaml)
 UNRESOLVED_THRESHOLD = 2    # >= N missing required items → LLM

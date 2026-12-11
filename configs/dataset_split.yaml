@@ -1,0 +1,41 @@
+# Dataset split for reproducible evaluation.
+#
+# Three non-overlapping sets of 167 filings each (501 total).
+# folder_1 was used for algorithm development (V1→V2→V3 tuning).
+# folder_2 is the validation set (intermediate evaluation, may inform tuning).
+# folder_3 is the held-out test set — do NOT evaluate final methods on this
+#   until configurations are frozen; report held-out numbers once only.
+#
+# Format distribution (approximate):
+#   folder_1:  107 Workiva s+32hex anchors,  60 non-s32  (64% / 36%)
+#   folder_2:   50 Workiva s+32hex anchors, 117 non-s32  (30% / 70%)
+#   folder_3:   51 Workiva s+32hex anchors, 116 non-s32  (31% / 69%)
+#
+# Note: folder_1 has an unusually high proportion of s32-anchor (Workiva)
+# filings. The validation and held-out sets better reflect real-world
+# distribution (~30% s32, ~70% non-s32).
+
+split:
+  dev:
+    filings_dir: "stage2/folder_1"
+    ground_truth_dir: "stage2/ground_truth_1"
+    n_filings: 167
+    n_gt_nonempty: 133
+    purpose: "Algorithm development and tuning"
+
+  val:
+    filings_dir: "stage2/folder_2"
+    ground_truth_dir: "stage2/ground_truth_2"
+    n_filings: 167
+    n_gt_nonempty: 132  # 167 - 34 empty - 1 invalid
+    purpose: "Intermediate evaluation and error analysis"
+
+  held_out:
+    filings_dir: "stage2/folder_3"
+    ground_truth_dir: "stage2/ground_truth_3"
+    n_filings: 167
+    n_gt_nonempty: 127  # 167 - 40 empty
+    purpose: "Final held-out comparison — freeze configs before running"
+    freeze_note: >
+      Configurations for V1, V2, V3 were frozen after dev-set evaluation.
+      Held-out results reported once only; no further tuning after viewing.

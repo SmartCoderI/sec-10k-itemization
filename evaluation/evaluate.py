@@ -15,13 +15,17 @@ from .metrics import compute_metrics
 
 
 def _load_dir(directory: Path) -> dict[str, str]:
-    """Load all JSON files in a directory into one flat dict {accession#item: html}."""
+    """Load all JSON files in a directory into one flat dict {accession#item: html}.
+
+    Keys starting with "_" (pipeline metadata) are skipped.
+    """
     merged: dict[str, str] = {}
     for path in sorted(directory.glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(data, dict):
-                merged.update(data)
+                merged.update({k: v for k, v in data.items()
+                                if not k.startswith("_") and isinstance(v, str)})
         except Exception:
             continue
     return merged
