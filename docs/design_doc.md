@@ -151,14 +151,14 @@ The design prioritizes deterministic algorithms over AI because:
 
 ### Cost and latency plan
 
-| Version | AI cost | Latency (dev set) |
-|---------|---------|-------------------|
-| V1 | $0 | ~0.1 s/filing |
-| V2 | $0 | ~0.2 s/filing |
-| V3 (no key) | $0 | ~0.6 s/filing (LLM retry overhead) |
-| V3 (with key) | ~$0.001–0.005/filing (haiku-3-5) | ~0.5 s/filing |
+| Version | AI cost | Latency median | Latency p95 |
+|---------|---------|---------------|-------------|
+| V1 | $0 | 0.39 s/filing | 1.70 s/filing |
+| V2 | $0 | 0.60 s/filing | 2.24 s/filing |
+| V3 (no key) | $0 | ~1.0 s/filing (LLM retry overhead) | — |
+| V3 (with key) | ~$0.001–0.005/filing (haiku-3-5) | ~0.7 s/filing | — |
 
-Latency measured end-to-end on a single process (M-series Mac). Full-filing HTML is 2–15 MB; BeautifulSoup parsing dominates.
+Latency measured end-to-end on 60 mixed filings (folder_1 + folder_2), single process, M-series Mac. Full-filing HTML is 2–15 MB; BeautifulSoup HTML parsing dominates. The p95 outliers are very large filings (>10 MB). V2 is ~54% slower than V1 due to the extended TOC scan and fuzzy matching passes.
 
 ---
 
@@ -209,17 +209,42 @@ Keys starting with `_` are pipeline metadata and are skipped by the evaluator.
 
 V3 equals V2 numerically without an API key (graceful degradation). With a key it should improve recall on the ~40 filings where V2 misses ≥2 required items.
 
-### Results — Validation set (folder_2)
+### Results — Validation set (folder_2, 132 non-empty GT filings)
 
-*To be filled in after pipeline run completes.*
+*Full metrics pending eval job; error analysis available.*
 
-### Error categories (preliminary, dev set)
+| Metric | V1 | V2 |
+|--------|----|----|
+| Item coverage | TBD | TBD |
+| Token F1 | TBD | TBD |
+| Precision | TBD | TBD |
+| Recall | TBD | TBD |
 
-1. **Missed items — non-s32 format** (~30% of misses): heading_detector found no "ITEM N." pattern. These filings use page-break headings in `<div>` blocks with no explicit item text.
-2. **Boundary overrun** (~20% of partials): the section slice extends too far because the next item anchor is missing, so the full tail of the document is included.
-3. **TOC leakage** (~15% of wrong): anchor is a TOC entry, not the actual section heading. The TOC-zone penalty (MIN_CONTENT_OFFSET = 50,000 bytes) catches most but not all.
-4. **Combined items / cross-references** (~10%): "See Part III Item 10" cross-references captured incorrectly as the actual section.
-5. **Non-standard heading text** (~25% of non-s32 misses): Items labeled "Results", "Our Compensation Program", etc. — requires LLM or semantic matching.
+### Error analysis — V2 on validation set (folder_2)
+
+| Category | Count | Rate |
+|----------|-------|------|
+| Correct (F1 ≥ 0.70) | 1512 | 57.7% |
+| Partial boundary (F1 0.30–0.70) | 242 | 9.2% |
+| Wrong content (F1 < 0.30) | 621 | 23.7% |
+| Missed (not found) | 244 | 9.3% |
+| **Total GT pairs** | **2619** | |
+
+**Top missed items:** item9b (22), item1a (22), item6 (22), item1b (20), item7a (16)
+
+**Top wrong-content items:** item8 (58), item5 (47), item7a (46), item6 (43), item7 (40)
+
+**Root causes identified:**
+
+1. **TOC leakage — heading_detector** (dominant, ~40% of wrong-content): On non-s32 filings, `heading_detector.py` finds "ITEM N." text in the table of contents (which appears at the top of the document). The `MIN_CONTENT_OFFSET=20,000` bytes is insufficient for many filings where the TOC extends to 50–100KB. The cross-reference check catches some but not cross-references in TOC rows.
+
+2. **Boundary overrun** (~30% of partials): When the next item's anchor is missing, the slice extends to the end of the document. Item 8 (Financial Statements) is especially affected — it's already large and overruns into Part III when the Part III anchors are missing.
+
+3. **Non-standard headings — non-s32 misses** (missed items): Items labeled "Results", "Our Compensation Program", "About Our Directors" — no "ITEM N." text, requires LLM or semantic matching.
+
+4. **Signatures GT anomaly**: One GT file has `signatures` with `ref_chars=22,606,735` (22 MB) — a scraper error where the entire document tail was captured. These inflate wrong-content counts for items near the end of the document.
+
+**Key finding:** The validation set is 70% non-s32 (vs 36% in dev set). V2's heading_detector is the critical path, and TOC leakage is its main failure mode. The `MIN_CONTENT_OFFSET` for heading detection should be raised from 20KB to ~80KB for future iterations (not applied here to avoid post-val tuning).
 
 ---
 
