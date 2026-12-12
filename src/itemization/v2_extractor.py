@@ -29,7 +29,7 @@ from .candidate_generator import generate_candidates, build_toc_map, SECTION_TEX
 from .candidate_scorer import CandidateScorer, _parse_item_number
 from .fuzzy_matcher import FuzzyMatcher
 from .heading_detector import find_heading_candidates
-from .structure_reconstructor import reconstruct
+from .dag_reconstructor import reconstruct_dag
 from .boundary_detector import detect_and_extract
 from .models import Candidate, ExtractionResult, FilingStructure
 
@@ -250,7 +250,7 @@ def extract_filing_v2(
         if not scored:
             warnings.append("no_headings_found")
 
-    structure = reconstruct(accession, scored)
+    structure = reconstruct_dag(accession, scored)
     if not structure.items:
         warnings.append("no_items_resolved")
 

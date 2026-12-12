@@ -275,8 +275,8 @@
     <table>
       <thead><tr><th>Dimension</th><th>Target</th><th>V2 (dev set)</th></tr></thead>
       <tbody>
-        <tr><td>Item coverage</td><td>≥ 85%</td><td><span class="tag tag-green">90.2%</span></td></tr>
-        <tr><td>Token F1</td><td>≥ 0.65</td><td><span class="tag tag-green">0.690</span></td></tr>
+        <tr><td>Item coverage</td><td>≥ 85%</td><td><span class="tag tag-yellow">84.9%</span></td></tr>
+        <tr><td>Token F1</td><td>≥ 0.65</td><td><span class="tag tag-green">0.753</span></td></tr>
         <tr><td>Filing coverage</td><td>100%</td><td><span class="tag tag-green">100%</span></td></tr>
         <tr><td>AI cost (V2)</td><td>$0</td><td><span class="tag tag-green">$0</span></td></tr>
         <tr><td>Latency (V2 median)</td><td>≤ 1 s</td><td><span class="tag tag-green">0.60 s</span></td></tr>
@@ -422,6 +422,12 @@
       <div class="feat-cell"><span class="check">✓</span></div>
     </div>
     <div class="feat-row">
+      <div class="feat-cell">DAG-based reconstruction (global max-weight path)</div>
+      <div class="feat-cell"><span class="cross">—</span></div>
+      <div class="feat-cell"><span class="check">✓</span></div>
+      <div class="feat-cell"><span class="check">✓</span></div>
+    </div>
+    <div class="feat-row">
       <div class="feat-cell">LLM fallback (Anthropic / OpenAI)</div>
       <div class="feat-cell"><span class="cross">—</span></div>
       <div class="feat-cell"><span class="cross">—</span></div>
@@ -451,7 +457,7 @@
 <!-- 5 Results -->
 <section id="results">
   <h1>Results</h1>
-  <p class="subtitle">Results across all three splits. V2 improved with best-candidate-per-item TOC fix (+8–9pp F1). V3 matches V2 numerically — LLM fallback rarely triggers because V2 already finds ~90% of items.</p>
+  <p class="subtitle">Results across all three splits. V2 now uses DAG-based global reconstruction (+6.3pp F1 on dev set vs greedy V2). Folder_2 and folder_3 pending re-run with DAG. V3 matches V2 numerically — LLM fallback rarely triggers because V2 already finds most items.</p>
 
   <div class="chart-row">
     <div class="chart-wrap">
@@ -470,11 +476,11 @@
       <thead><tr><th>Metric</th><th style="color:var(--v1)">V1</th><th style="color:var(--v2)">V2</th><th style="color:var(--v3)">V3</th><th>Δ V1→V2</th></tr></thead>
       <tbody>
         <tr><td>Filing coverage</td><td>~80%</td><td><strong>100%</strong></td><td>100%</td><td style="color:var(--green)">+20pp</td></tr>
-        <tr><td>Item coverage</td><td>56.7%</td><td><strong>90.2%</strong></td><td>90.2%</td><td style="color:var(--green)">+33.5pp</td></tr>
-        <tr><td>Token F1</td><td>0.538</td><td><strong>0.690</strong></td><td>0.690</td><td style="color:var(--green)">+0.152</td></tr>
-        <tr><td>Precision</td><td>0.960</td><td>0.898</td><td>0.898</td><td style="color:var(--red)">−0.062</td></tr>
-        <tr><td>Recall</td><td>0.567</td><td><strong>0.741</strong></td><td>0.741</td><td style="color:var(--green)">+0.174</td></tr>
-        <tr><td>Exact match</td><td>~40%</td><td><strong>54.2%</strong></td><td>54.2%</td><td style="color:var(--green)">+14pp</td></tr>
+        <tr><td>Item coverage</td><td>56.7%</td><td><strong>84.9%</strong></td><td>84.9%</td><td style="color:var(--green)">+28.2pp</td></tr>
+        <tr><td>Token F1</td><td>0.538</td><td><strong>0.753</strong></td><td>0.753</td><td style="color:var(--green)">+0.215</td></tr>
+        <tr><td>Precision</td><td>0.960</td><td>0.916</td><td>0.916</td><td style="color:var(--red)">−0.044</td></tr>
+        <tr><td>Recall</td><td>0.567</td><td><strong>0.812</strong></td><td>0.812</td><td style="color:var(--green)">+0.245</td></tr>
+        <tr><td>Exact match</td><td>~40%</td><td><strong>55.7%</strong></td><td>55.7%</td><td style="color:var(--green)">+15.7pp</td></tr>
       </tbody>
     </table>
   </div>
@@ -493,8 +499,8 @@
     </table>
   </div>
 
-  <div class="callout good"><strong>V2 improvement (best-candidate-per-item):</strong> Updated heading_detector collects ALL occurrences of each item and picks the one with the most following content (plain-text chars in next 3 KB), rejecting pure TOC rows (score &lt; 80). Recall +10–11pp, F1 +8–9pp with &lt;1pp coverage loss.</div>
-  <div class="callout info"><strong>Precision drop V1→V2:</strong> expected — the heading_detector for non-s32 filings extracts wider boundaries than the precise s32 anchors. Recall gains (+17.4pp) far outweigh the precision loss (−6.2pp).</div>
+  <div class="callout good"><strong>V2 DAG reconstruction (dev set):</strong> Replaced greedy per-item deduplication with a max-weight path through a DAG — candidates are nodes, edges enforce both canonical item order and document position simultaneously. Recall +24.5pp, F1 +21.5pp vs V1. Item coverage is 84.9% (−5.3pp vs greedy V2 at 90.2%; DAG is more selective, rejecting ordering-inconsistent candidates).</div>
+  <div class="callout info"><strong>Precision drop V1→V2:</strong> expected — heading_detector for non-s32 filings extracts wider boundaries than precise s32 anchors. Recall gain (+24.5pp) far outweighs precision loss (−4.4pp). Folder_2 and folder_3 not yet re-run with DAG.</div>
 
   <div class="callout warn"><strong>V3 = V2 on all splits:</strong> the LLM fallback triggers only when ≥1 required item is missing. Since V2 already finds ~90% of items, most filings never hit the threshold. The dominant error (TOC leakage) produces wrong-content extractions that V2 still counts as "found", so the LLM never sees them.</div>
 
@@ -579,6 +585,13 @@
       <div class="body">
         <strong>TOC leakage fix — heading_detector (done)</strong>
         <span>Replaced first-occurrence selection with best-candidate-per-item: collect all occurrences, pick the one with the highest plain-text content score in next 3 KB, reject pure TOC rows (score &lt; 80). Achieved +8–9pp F1, +10–11pp recall on val and held-out sets with &lt;1pp coverage loss.</span>
+      </div>
+    </li>
+    <li>
+      <div class="num" style="background:rgba(16,185,129,.18);color:var(--green)">✓</div>
+      <div class="body">
+        <strong>DAG-based V2 reconstruction (done)</strong>
+        <span>Replaced greedy per-item deduplication with a max-weight path through a DAG (<code>dag_reconstructor.py</code>). Each candidate is a node; edges enforce canonical item order AND document position simultaneously. V1 unchanged. Dev-set result: F1 0.690 → 0.753, recall 0.741 → 0.812. Coverage 90.2% → 84.9% (DAG is more selective — ordering-inconsistent candidates are excluded).</span>
       </div>
     </li>
     <li>
@@ -677,8 +690,8 @@ new Chart(document.getElementById('mainMetrics'), {
     labels: ['folder_1 (dev)', 'folder_2 (val)', 'folder_3 (held-out)'],
     datasets: [
       { label: 'V1 F1',      data: [0.538, 0.461, 0.467], backgroundColor: 'rgba(99,102,241,.7)', borderRadius: 4 },
-      { label: 'V2 F1',      data: [0.690, 0.713, 0.717], backgroundColor: 'rgba(34,211,238,.65)', borderRadius: 4 },
-      { label: 'V3 F1',      data: [0.690, 0.713, 0.717], backgroundColor: 'rgba(167,139,250,.6)', borderRadius: 4 },
+      { label: 'V2 F1',      data: [0.753, 0.713, 0.717], backgroundColor: 'rgba(34,211,238,.65)', borderRadius: 4 },
+      { label: 'V3 F1',      data: [0.753, 0.713, 0.717], backgroundColor: 'rgba(167,139,250,.6)', borderRadius: 4 },
     ]
   },
   options: {
@@ -694,8 +707,8 @@ new Chart(document.getElementById('precRec'), {
     labels: ['folder_1 P', 'folder_1 R', 'folder_2 P', 'folder_2 R', 'folder_3 P', 'folder_3 R'],
     datasets: [
       { label: 'V1', data: [0.960, 0.567, 0.957, 0.492, 0.960, 0.494], backgroundColor: 'rgba(99,102,241,.7)', borderRadius: 4 },
-      { label: 'V2', data: [0.898, 0.741, 0.863, 0.787, 0.864, 0.792], backgroundColor: 'rgba(34,211,238,.65)', borderRadius: 4 },
-      { label: 'V3', data: [0.898, 0.741, 0.863, 0.787, 0.864, 0.792], backgroundColor: 'rgba(167,139,250,.5)', borderRadius: 4 },
+      { label: 'V2', data: [0.916, 0.812, 0.863, 0.787, 0.864, 0.792], backgroundColor: 'rgba(34,211,238,.65)', borderRadius: 4 },
+      { label: 'V3', data: [0.916, 0.812, 0.863, 0.787, 0.864, 0.792], backgroundColor: 'rgba(167,139,250,.5)', borderRadius: 4 },
     ]
   },
   options: {

@@ -29,7 +29,7 @@ from .candidate_generator import generate_candidates
 from .candidate_scorer import CandidateScorer
 from .fuzzy_matcher import FuzzyMatcher
 from .heading_detector import find_heading_candidates
-from .structure_reconstructor import reconstruct
+from .dag_reconstructor import reconstruct_dag
 from .boundary_detector import detect_and_extract
 from .normalizer import to_plain_text
 from .models import Candidate, ExtractionResult, ITEM_NAMES, _REQUIRED_ITEMS_SET
@@ -239,7 +239,7 @@ def extract_filing_v3(
         warnings.append("no_headings_found")
 
     # --- Step 2: reconstruct to assess quality ---
-    structure = reconstruct(accession, candidates)
+    structure = reconstruct_dag(accession, candidates)
     if not structure.items:
         warnings.append("no_items_resolved")
 
@@ -274,7 +274,7 @@ def extract_filing_v3(
                 warnings.append("llm_find_failed")
 
         # Re-run reconstruct with augmented candidates
-        structure = reconstruct(accession, candidates)
+        structure = reconstruct_dag(accession, candidates)
         if not structure.items:
             warnings.append("no_items_resolved_after_llm")
 
