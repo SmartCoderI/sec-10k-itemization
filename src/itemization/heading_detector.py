@@ -12,17 +12,14 @@ Heading patterns
 
 Disambiguation
 --------------
-Headings are distinguished from cross-references using three signals:
-  1. Font/style context: headings are usually inside bold/prominent spans.
-  2. Structural position: headings appear at the start of a <div>, not
-     embedded in a sentence.
-  3. Preceding whitespace: headings are preceded by block-level tags.
-
-For V2 we use a simple conservative approach:
-  - Reject matches preceded by "see", "as described in", "per", "in",
-    "referenced in", "pursuant to", "incorporated" (cross-reference markers).
-  - Require the match to be within the first 200 chars of a text block
-    (not buried deep in a paragraph).
+Headings are distinguished from cross-references and TOC entries using:
+  1. Cross-reference markers: reject if preceded by "see", "per", etc.
+  2. Structural position: reject if buried far from a block-level tag.
+  3. Best-candidate selection: for each item, among all occurrences that pass
+     filters 1-2, prefer the one with the most plain-text content in the next
+     CONTENT_SCORE_WINDOW HTML chars. TOC rows have almost no content after
+     them (just more TOC entries), while real section headings are followed by
+     paragraphs of text.
 """
 from __future__ import annotations
 import re
@@ -61,11 +58,18 @@ MIN_OFFSET = 20_000
 # Max chars to look back before a heading match to check for cross-ref markers
 XREF_LOOKBACK = 150
 
+# Window of HTML chars used to score each candidate by following content.
+# TOC rows have almost no plain text in this window; real sections have many.
+CONTENT_SCORE_WINDOW = 3_000
+
+# Minimum content score to accept a candidate (filters pure TOC rows with
+# only page numbers / empty cells following them).
+MIN_CONTENT_SCORE = 80
+
 
 def _is_cross_reference(html: str, match_start: int) -> bool:
     """Return True if the Item N match looks like a cross-reference."""
     before = html[max(0, match_start - XREF_LOOKBACK): match_start]
-    # Strip tags to get preceding plain text
     plain_before = re.sub(r'<[^>]+>', ' ', before)
     plain_before = re.sub(r'\s+', ' ', plain_before).strip()
     return bool(_XREF_RE.search(plain_before))
@@ -80,40 +84,49 @@ def _preceding_block_distance(html: str, match_start: int) -> int:
     return len(snippet) - matches[-1].end()
 
 
+def _content_score(html: str, pos: int) -> int:
+    """Return plain-text char count in the next CONTENT_SCORE_WINDOW HTML chars."""
+    return len(to_plain_text(html[pos: pos + CONTENT_SCORE_WINDOW]).strip())
+
+
 def find_heading_candidates(html: str) -> list[Candidate]:
-    """Return Candidate list from heading-text detection (no anchors needed)."""
-    candidates: list[Candidate] = []
-    seen_items: set[str] = set()
+    """Return Candidate list from heading-text detection (no anchors needed).
+
+    For each item name, collects all occurrences that pass basic filters, then
+    picks the one with the highest following-content score. This naturally
+    prefers actual section headings over TOC rows, which have little or no
+    content after them.
+    """
+    # best_per_item: item_name -> (content_score, abs_pos, plain_window)
+    best_per_item: dict[str, tuple[int, int, str]] = {}
 
     for m in _HEADING_RE.finditer(html[MIN_OFFSET:]):
         abs_pos = m.start() + MIN_OFFSET
 
-        # Build plain-text window for context
         plain_window = to_plain_text(html[abs_pos: abs_pos + 400])
-
-        # Try to extract item name from the matched text
         item_name = _parse_item_number(plain_window)
         if not item_name:
             continue
 
-        # Skip cross-references
         if _is_cross_reference(html, abs_pos):
             continue
 
-        # Skip if heading is buried far from a block tag (likely inline)
         if _preceding_block_distance(html, abs_pos) > 500:
             continue
 
-        # Prefer first occurrence of each item (section heading, not footer)
-        if item_name in seen_items:
+        score = _content_score(html, abs_pos)
+        if score < MIN_CONTENT_SCORE:
             continue
-        seen_items.add(item_name)
 
-        # Walk backward to the nearest opening block tag for a cleaner start
+        prev_score, _, _ = best_per_item.get(item_name, (-1, 0, ""))
+        if score > prev_score:
+            best_per_item[item_name] = (score, abs_pos, plain_window)
+
+    candidates: list[Candidate] = []
+    for item_name, (_, abs_pos, plain_window) in best_per_item.items():
         boundary = _find_block_start(html, abs_pos)
-
         candidates.append(Candidate(
-            anchor_id=f"heading_{item_name}",   # synthetic ID
+            anchor_id=f"heading_{item_name}",
             position=boundary,
             item_name=item_name,
             score=0.85,
@@ -122,13 +135,14 @@ def find_heading_candidates(html: str) -> list[Candidate]:
             source="heading_text",
         ))
 
+    # Sort by document position so structure_reconstructor sees them in order
+    candidates.sort(key=lambda c: c.position)
     return candidates
 
 
 def _find_block_start(html: str, pos: int, lookback: int = 500) -> int:
     """Walk back up to lookback chars to find the opening <div or <p tag."""
     snippet = html[max(0, pos - lookback): pos]
-    # Find last opening block tag
     m = None
     for cand in _BLOCK_TAG_RE.finditer(snippet):
         if not cand.group().startswith('</'):

@@ -10,7 +10,7 @@ llm:
   # Conditions that trigger LLM invocation for a filing
   triggers:
     score_margin_below: 0.15     # top-2 candidates within this margin
-    unresolved_item_count: 2     # >= N items still unresolved after deterministic pass
+    unresolved_item_count: 1     # >= N items still unresolved after deterministic pass
     conflicting_assignments: true
     nonstandard_toc_labels: true
 
