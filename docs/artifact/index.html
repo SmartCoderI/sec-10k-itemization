@@ -358,8 +358,8 @@
     <div class="pipe-step s5">
       <div class="pipe-left"><div class="pipe-dot">5</div><div class="pipe-line"></div></div>
       <div class="pipe-body">
-        <div class="pipe-title">Structure Reconstruction <code style="font-size:11px;color:var(--muted)">structure_reconstructor.py</code> <span class="tag tag-green" style="font-size:10px;margin-left:6px">same V1/V2/V3</span></div>
-        <div class="pipe-desc">Deduplicates by item_name (keep highest score), penalizes anchors before byte 50K (TOC zone), sorts by document position → <code>FilingStructure</code>.</div>
+        <div class="pipe-title">Structure Reconstruction <code style="font-size:11px;color:var(--muted)">dag_reconstructor.py</code> <span class="tag tag-v1" style="font-size:10px;margin-left:6px">V1: greedy</span> <span class="tag tag-v2" style="font-size:10px">V2/V3: DAG</span></div>
+        <div class="pipe-desc"><strong>V1:</strong> Greedy per-item deduplication — keep highest-scoring candidate per item, penalize anchors before byte 50 K, sort by position.<br><strong>V2/V3:</strong> Max-weight path through a DAG (<code>dag_reconstructor.py</code>) — each candidate is a node; edge v→u valid only when <code>ITEM_ORDER[u] &gt; ITEM_ORDER[v]</code> AND <code>u.position &gt; v.position</code>. Prevents any ordering-inconsistent candidate from being selected. O(V²) topological-order DP.</div>
       </div>
     </div>
     <div class="pipe-step s6">
@@ -371,7 +371,7 @@
     </div>
   </div>
 
-  <div class="callout info"><strong>Steps 1–2:</strong> same in all versions — every filing goes through the same envelope strip and format check.<br><strong>Step 3:</strong> V1 runs the s32 anchor path only; V2/V3 add the non-s32 heading detector and extend TOC scan to 600 KB.<br><strong>Step 4:</strong> main differentiator — V1 exact rules only, V2 adds fuzzy + structural heuristics, V3 adds LLM call if ≥1 required item is still unresolved.<br><strong>Steps 5–6:</strong> same in all versions. V3 runs step 5 twice if the LLM injected new candidates.</div>
+  <div class="callout info"><strong>Steps 1–2:</strong> same in all versions — every filing goes through the same envelope strip and format check.<br><strong>Step 3:</strong> V1 runs the s32 anchor path only; V2/V3 add the non-s32 heading detector and extend TOC scan to 600 KB.<br><strong>Step 4:</strong> main differentiator — V1 exact rules only, V2 adds fuzzy + structural heuristics, V3 adds LLM call if ≥2 required items are still unresolved.<br><strong>Step 5:</strong> V1 uses greedy deduplication (unchanged); V2/V3 use <code>dag_reconstructor.py</code> — a max-weight DAG path that jointly enforces item order and document position. V3 re-runs step 5 after LLM injection.<br><strong>Step 6:</strong> same in all versions.</div>
 </section>
 
 <!-- 4 Versions -->
@@ -502,7 +502,7 @@
   <div class="callout good"><strong>V2 DAG reconstruction (dev set):</strong> Replaced greedy per-item deduplication with a max-weight path through a DAG — candidates are nodes, edges enforce both canonical item order and document position simultaneously. Recall +24.5pp, F1 +21.5pp vs V1. Item coverage is 84.9% (−5.3pp vs greedy V2 at 90.2%; DAG is more selective, rejecting ordering-inconsistent candidates).</div>
   <div class="callout info"><strong>Precision drop V1→V2:</strong> expected — heading_detector for non-s32 filings extracts wider boundaries than precise s32 anchors. Recall gain (+24.5pp) far outweighs precision loss (−4.4pp). Folder_2 and folder_3 not yet re-run with DAG.</div>
 
-  <div class="callout warn"><strong>V3 = V2 on all splits:</strong> the LLM fallback triggers only when ≥1 required item is missing. Since V2 already finds ~90% of items, most filings never hit the threshold. The dominant error (TOC leakage) produces wrong-content extractions that V2 still counts as "found", so the LLM never sees them.</div>
+  <div class="callout warn"><strong>V3 = V2 on all splits:</strong> the LLM fallback triggers only when ≥2 required items are missing. Since V2 already finds ~90% of items, most filings never hit the threshold. The dominant error (TOC leakage) produces wrong-content extractions that V2 still counts as "found", so the LLM never sees them.</div>
 
   <div class="callout warn"><strong>Dev vs val/held-out gap:</strong> folder_1 is 64% s32-anchor filings (easier). Val/held-out are ~70% non-s32 — F1 drops 6pp (0.690 → 0.713/0.717 after TOC fix) on val/held-out. Val and held-out are nearly identical, confirming no overfitting.</div>
 </section>
@@ -605,7 +605,7 @@
       <div class="num">3</div>
       <div class="body">
         <strong>V3 with ANTHROPIC_API_KEY</strong>
-        <span>Set the key and re-run V3 on the ~40 dev/val filings where V2 leaves ≥ 1 required item unresolved. Measure the actual recall improvement from the LLM fallback. This is the main open empirical question.</span>
+        <span>Set the key and re-run V3 on the ~40 dev/val filings where V2 leaves ≥ 2 required items unresolved. Measure the actual recall improvement from the LLM fallback. This is the main open empirical question.</span>
       </div>
     </li>
     <li>
