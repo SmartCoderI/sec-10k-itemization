@@ -352,14 +352,14 @@
       <div class="pipe-left"><div class="pipe-dot">4</div><div class="pipe-line"></div></div>
       <div class="pipe-body">
         <div class="pipe-title">Candidate Scoring <code style="font-size:11px;color:var(--muted)">candidate_scorer.py / fuzzy_matcher.py</code> <span style="font-size:10px;margin-left:6px;padding:2px 8px;border-radius:20px;background:rgba(245,158,11,.14);color:var(--yellow);font-weight:600">differs per version</span></div>
-        <div class="pipe-desc"><strong>V1:</strong> 4-pass exact matching — item-number regex on section text (0.95), on TOC label (0.90), keyword match on TOC label (0.70), keyword match on section text (0.55).<br><strong>V2 adds:</strong> fuzzy match (rapidfuzz WRatio) as a 5th pass; combined-item expansion ("Items 7 and 7A" into two candidates); part-context score boost (+0.05).<br><strong>V3 adds:</strong> after all passes, if ≥1 required item is still unresolved, calls LLM and injects results (score 0.80).</div>
+        <div class="pipe-desc"><strong>V1:</strong> 4-pass exact matching — item-number regex on section text (0.95), on TOC label (0.90), keyword match on TOC label (0.70), keyword match on section text (0.55).<br><strong>V2 adds:</strong> fuzzy match (rapidfuzz WRatio) as a 5th pass; combined-item expansion ("Items 7 and 7A" into one Candidate per label, all sharing the same anchor); part-context score boost (+0.05).<br><strong>V3 adds:</strong> after all passes, if ≥1 required item is still unresolved, calls LLM and injects results (score 0.80).</div>
       </div>
     </div>
     <div class="pipe-step s5">
       <div class="pipe-left"><div class="pipe-dot">5</div><div class="pipe-line"></div></div>
       <div class="pipe-body">
         <div class="pipe-title">Structure Reconstruction <code style="font-size:11px;color:var(--muted)">dag_reconstructor.py</code> <span class="tag tag-v1" style="font-size:10px;margin-left:6px">V1: greedy</span> <span class="tag tag-v2" style="font-size:10px">V2/V3: DAG</span></div>
-        <div class="pipe-desc"><strong>V1:</strong> Greedy per-item deduplication — keep highest-scoring candidate per item, penalize anchors before byte 50 K, sort by position.<br><strong>V2/V3:</strong> Max-weight path through a DAG (<code>dag_reconstructor.py</code>) — each candidate is a node; edge v→u valid only when <code>ITEM_ORDER[u] &gt; ITEM_ORDER[v]</code> AND <code>u.position &gt; v.position</code>. Prevents any ordering-inconsistent candidate from being selected. O(V²) topological-order DP.</div>
+        <div class="pipe-desc"><strong>V1:</strong> Greedy per-item deduplication — keep highest-scoring candidate per item, penalize anchors before byte 50 K, sort by position.<br><strong>V2/V3:</strong> Max-weight path through a DAG (<code>dag_reconstructor.py</code>) — each candidate is a node; edge v→u valid only when <code>u.item_order_lo &gt; v.item_order_hi</code> AND <code>u.position &gt; v.position</code>. Combined-item anchors (e.g. "Items 7 and 7A") are grouped into a single multi-label node spanning [<code>item_order_lo</code>, <code>item_order_hi</code>]; selecting it emits all labels at once with no special-case edge logic. O(V²) topological-order DP.</div>
       </div>
     </div>
     <div class="pipe-step s6">
