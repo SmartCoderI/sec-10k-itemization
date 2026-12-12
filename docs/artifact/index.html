@@ -194,6 +194,44 @@
   .err-bar { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
   .err-bar-fill { height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.4,0,.2,1); }
 
+  /* ── Demo: candidate rows ── */
+  .cand-table td { font-size: 12.5px; padding: 7px 12px; }
+  .cand-table td:first-child { font-family: monospace; font-size: 11.5px; color: var(--muted); }
+  .cand-row-selected td { background: rgba(99,102,241,.07); }
+  .cand-row-selected td:first-child { color: var(--accent); }
+  .score-pill {
+    display: inline-block; padding: 1px 7px; border-radius: 10px;
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .src-badge {
+    display: inline-block; padding: 1px 7px; border-radius: 10px;
+    font-size: 10.5px; color: var(--muted); background: var(--surface2);
+  }
+
+  /* ── Demo: document map ── */
+  .doc-map { position: relative; height: 56px; background: var(--surface2); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+  .doc-seg {
+    position: absolute; top: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; overflow: hidden;
+    border-right: 1px solid var(--bg);
+    transition: opacity .15s;
+    cursor: default;
+  }
+  .doc-seg:hover { opacity: .85; }
+  .doc-seg span { writing-mode: horizontal-tb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; }
+  .doc-map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 20px; }
+  .doc-map-legend .leg { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* ── Demo: boundary bars ── */
+  .bnd-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .bnd-label { font-size: 12px; font-family: monospace; color: var(--muted); width: 80px; text-align: right; flex-shrink: 0; }
+  .bnd-bar-track { flex: 1; height: 18px; background: var(--surface2); border-radius: 4px; overflow: hidden; position: relative; }
+  .bnd-bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 6px; }
+  .bnd-bar-fill span { font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .bnd-cap { font-size: 10px; color: var(--red); flex-shrink: 0; }
+
   /* ── Findings list ── */
   .findings { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
   .findings li {
@@ -230,6 +268,7 @@
   <a onclick="go('results')" href="#results"><span class="icon">📊</span> Results</a>
   <a onclick="go('errors')" href="#errors"><span class="icon">🔍</span> Error Analysis</a>
   <a onclick="go('gaps')" href="#gaps"><span class="icon">🔧</span> Gaps &amp; Next Steps</a>
+  <a onclick="go('demo')" href="#demo"><span class="icon">🎬</span> Extraction Demo</a>
 </nav>
 
 <!-- ── Main ── -->
@@ -640,6 +679,75 @@
   </div>
 </section>
 
+<!-- 8 Extraction Demo -->
+<section id="demo">
+  <h1>Extraction Demo</h1>
+  <p class="subtitle">Live trace of the V2 pipeline on accession <code>0000002488-20-000008</code> — a 2.8 MB Workiva s32-anchor filing.</p>
+
+  <div class="cards">
+    <div class="card accent">
+      <div class="label">Format</div>
+      <div class="value" style="font-size:20px;padding-top:4px">Workiva</div>
+      <div class="sub">s32-anchor path</div>
+    </div>
+    <div class="card cyan">
+      <div class="label">HTML size</div>
+      <div class="value">2.8<span style="font-size:18px">MB</span></div>
+      <div class="sub">after SGML strip</div>
+    </div>
+    <div class="card">
+      <div class="label">Candidates</div>
+      <div class="value">79</div>
+      <div class="sub">54 assigned an item</div>
+    </div>
+    <div class="card green">
+      <div class="label">Items found</div>
+      <div class="value">22</div>
+      <div class="sub">0 missing · 0 warnings</div>
+    </div>
+  </div>
+
+  <h2>Candidates — competing items</h2>
+  <p>Items with multiple candidates show how the DAG selects the right one. Only selected rows appear with the full item name; rejected candidates are shown in grey.</p>
+
+  <div class="tbl-wrap">
+    <table class="cand-table">
+      <thead><tr>
+        <th>Anchor ID</th><th>Item</th><th>Score</th><th>Source</th><th>Position</th><th>TOC label</th>
+      </tr></thead>
+      <tbody>
+        <!-- item7: 7 candidates, 1 selected -->
+        <tr class="cand-row-selected"><td>s0686C1D…</td><td><strong>item7</strong></td><td><span class="score-pill" style="background:rgba(34,211,238,.18);color:var(--accent2)">0.90</span></td><td><span class="src-badge">toc_item_number</span></td><td>583,290</td><td style="color:var(--muted)">ITEM 7. Management's Discussion…</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item7</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.77</span></td><td><span class="src-badge">fuzzy_section</span></td><td style="color:var(--border)">633,230</td><td style="color:var(--border)">—</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item7</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.77</span></td><td><span class="src-badge">fuzzy_section</span></td><td style="color:var(--border)">658,342</td><td style="color:var(--border)">—</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item7</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.75</span></td><td><span class="src-badge">section_keyword</span></td><td style="color:var(--border)">603,002</td><td style="color:var(--border)">—</td></tr>
+        <!-- item8: 6 candidates, 1 selected -->
+        <tr class="cand-row-selected"><td>s7C8A2F7…</td><td><strong>item8</strong></td><td><span class="score-pill" style="background:rgba(34,211,238,.18);color:var(--accent2)">0.95</span></td><td><span class="src-badge">toc_item_number</span></td><td>882,275</td><td style="color:var(--muted)">ITEM 8. Financial Statements…</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item8</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.95</span></td><td><span class="src-badge">item_number</span></td><td style="color:var(--border)">2,530,630</td><td style="color:var(--border)">— <span style="font-size:10px;color:var(--red)">(after item15 — DAG rejects)</span></td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item8</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.77</span></td><td><span class="src-badge">fuzzy_section</span></td><td style="color:var(--border)">635,156</td><td style="color:var(--border)">—</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item8</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.75</span></td><td><span class="src-badge">section_keyword</span></td><td style="color:var(--border)">883,026</td><td style="color:var(--border)">—</td></tr>
+        <!-- item1: 11 candidates, 1 selected -->
+        <tr class="cand-row-selected"><td>s934DE2B…</td><td><strong>item1</strong></td><td><span class="score-pill" style="background:rgba(16,185,129,.18);color:var(--green)">1.00</span></td><td><span class="src-badge">item_number</span></td><td>276,022</td><td style="color:var(--muted)">ITEM 1. Business</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item1</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.72</span></td><td><span class="src-badge">fuzzy_section</span></td><td style="color:var(--border)">627,524</td><td style="color:var(--border)">—</td></tr>
+        <tr><td>—</td><td style="color:var(--border)">item1</td><td><span class="score-pill" style="background:rgba(99,102,241,.1);color:var(--border)">0.72</span></td><td><span class="src-badge">fuzzy_section</span></td><td style="color:var(--border)">748,038</td><td style="color:var(--border)">— <span style="font-size:10px;color:var(--border)">(+8 more)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info"><strong>Why the second item8 is rejected:</strong> The candidate at byte 2,530,630 (score 0.95, same as the winner) appears <em>after</em> item15 (byte 2,530,023) in the document. The DAG edge rule requires <code>u.position &gt; v.position</code> AND <code>u.item_order &gt; v.item_order</code> — placing item8 after item15 satisfies neither. The correct candidate at byte 882,275 wins with the same score and a valid position.</div>
+
+  <h2>Document map</h2>
+  <p>Proportional view of the 2.8 MB HTML. Each segment represents one extracted section.</p>
+
+  <div class="doc-map" id="docmap"></div>
+  <div class="doc-map-legend" id="doclegend"></div>
+
+  <h2>Extracted section sizes</h2>
+  <p>Bars are proportional to section byte count. Item 8 (Financial Statements) hits the 500 KB hard cap set by <code>boundary_detector.py</code>.</p>
+
+  <div id="bndBars"></div>
+</section>
+
 </main>
 </div>
 
@@ -751,6 +859,102 @@ new Chart(document.getElementById('wrongItems'), {
     scales: { x: { min: 0 } },
   }
 });
+
+// ── Extraction Demo ──
+(function() {
+  // Real data from pipeline run on 0000002488-20-000008
+  const HTML_SIZE = 2771928;
+  const sections = [
+    { name: 'item1',      pos: 276022,  bytes: 92967  },
+    { name: 'item1a',     pos: 368989,  bytes: 119665 },
+    { name: 'item1b',     pos: 488654,  bytes: 887    },
+    { name: 'item2',      pos: 489541,  bytes: 3493   },
+    { name: 'item3',      pos: 493034,  bytes: 22156  },
+    { name: 'item4',      pos: 515190,  bytes: 1103   },
+    { name: 'item5',      pos: 516293,  bytes: 15932  },
+    { name: 'item6',      pos: 532225,  bytes: 51065  },
+    { name: 'item7',      pos: 583290,  bytes: 166600 },
+    { name: 'item7a',     pos: 749890,  bytes: 132385 },
+    { name: 'item8',      pos: 882275,  bytes: 500000, capped: true },
+    { name: 'item9',      pos: 2510543, bytes: 958    },
+    { name: 'item9a',     pos: 2511501, bytes: 8690   },
+    { name: 'item9b',     pos: 2520191, bytes: 1847   },
+    { name: 'item10',     pos: 2522038, bytes: 1525   },
+    { name: 'item11',     pos: 2523563, bytes: 1621   },
+    { name: 'item12',     pos: 2525184, bytes: 1121   },
+    { name: 'item13',     pos: 2526305, bytes: 1220   },
+    { name: 'item14',     pos: 2527525, bytes: 2498   },
+    { name: 'item15',     pos: 2530023, bytes: 197971 },
+    { name: 'item16',     pos: 2727994, bytes: 992    },
+    { name: 'signatures', pos: 2728986, bytes: 42942  },
+  ];
+
+  // Colour palette — cycle through accent colours
+  const palette = [
+    '#6366f1','#22d3ee','#10b981','#f59e0b','#f472b6','#a78bfa',
+    '#34d399','#fb923c','#38bdf8','#e879f9','#4ade80','#fbbf24',
+    '#c084fc','#86efac','#67e8f9','#fca5a5','#93c5fd','#d4d4d8',
+    '#a3e635','#f9a8d4','#5eead4','#fdba74',
+  ];
+
+  // ── Document map ──
+  const mapEl = document.getElementById('docmap');
+  const legEl = document.getElementById('doclegend');
+  if (mapEl) {
+    sections.forEach((s, i) => {
+      const left  = (s.pos / HTML_SIZE * 100).toFixed(3);
+      const width = (s.bytes / HTML_SIZE * 100).toFixed(3);
+      const col   = palette[i % palette.length];
+      const seg   = document.createElement('div');
+      seg.className = 'doc-seg';
+      seg.style.cssText = `left:${left}%;width:${width}%;background:${col}22;color:${col};`;
+      seg.innerHTML = `<span>${s.name}</span>`;
+      seg.title = `${s.name} — ${(s.bytes/1024).toFixed(0)} KB at byte ${s.pos.toLocaleString()}${s.capped ? ' (capped at 500 KB)' : ''}`;
+      mapEl.appendChild(seg);
+    });
+
+    // Gap between item8 and item9 — large unextracted region (PDF / XBRL embedded)
+    const gapLeft  = ((882275 + 500000) / HTML_SIZE * 100).toFixed(2);
+    const gapWidth = ((2510543 - 882275 - 500000) / HTML_SIZE * 100).toFixed(2);
+    const gap = document.createElement('div');
+    gap.className = 'doc-seg';
+    gap.style.cssText = `left:${gapLeft}%;width:${gapWidth}%;background:rgba(46,51,80,.5);color:var(--border);font-style:italic;`;
+    gap.innerHTML = '<span>XBRL / exhibit data</span>';
+    gap.title = 'Unextracted region (~1.1 MB) — XBRL inline data, embedded exhibits';
+    mapEl.appendChild(gap);
+
+    // Legend for a few key items
+    ['item1a','item7','item8','item15','signatures'].forEach((n, i) => {
+      const s = sections.find(x => x.name === n);
+      const idx = sections.indexOf(s);
+      const col = palette[idx % palette.length];
+      legEl.innerHTML += `<div class="leg"><div class="leg-dot" style="background:${col}44;border:1px solid ${col}"></div>${n}</div>`;
+    });
+    legEl.innerHTML += '<div class="leg"><div class="leg-dot" style="background:rgba(46,51,80,.5);border:1px solid var(--border)"></div>unextracted</div>';
+  }
+
+  // ── Boundary bars ──
+  const bndEl = document.getElementById('bndBars');
+  if (bndEl) {
+    const maxBytes = Math.max(...sections.map(s => s.bytes));
+    sections.forEach((s, i) => {
+      const pct   = (s.bytes / maxBytes * 100).toFixed(1);
+      const col   = palette[i % palette.length];
+      const kb    = s.bytes >= 1024 ? `${(s.bytes/1024).toFixed(0)} KB` : `${s.bytes} B`;
+      const capMark = s.capped ? `<span class="bnd-cap">⚠ 500 KB cap</span>` : '';
+      bndEl.innerHTML += `
+        <div class="bnd-row">
+          <div class="bnd-label">${s.name}</div>
+          <div class="bnd-bar-track">
+            <div class="bnd-bar-fill" style="width:${pct}%;background:${col}44;border-left:3px solid ${col}">
+              <span style="color:${col}">${kb}</span>
+            </div>
+          </div>
+          ${capMark}
+        </div>`;
+    });
+  }
+})();
 </script>
 </body>
 </html>
