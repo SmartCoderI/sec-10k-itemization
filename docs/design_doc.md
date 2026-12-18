@@ -2,7 +2,7 @@
 
 **Author:** Yuqing Wu  
 **Date:** 2026-12-10  
-**Version:** 1.0 (Week 1–2 draft; to be revised with held-out results in Week 3)
+**Version:** 3.0 (complete — all three splits evaluated)
 
 ---
 
@@ -81,7 +81,7 @@ The HTML structure of EDGAR iXBRL filings was analyzed directly. The main prior 
 ### Non-functional
 - Reproducible runs: pinned deps (`uv.lock`), YAML configs, fixed dataset split.
 - Zero AI cost for V1 and V2.
-- V3 LLM calls bounded: triggered only when V2 leaves ≥2 required items unresolved; never send raw HTML to the model.
+- V3 LLM calls bounded: triggered only when any required item is missing or below 0.65 confidence score; never send raw HTML to the model.
 - Latency target: ≤1 s/filing median for V2 (batch, single process).
 
 ---
@@ -155,8 +155,7 @@ The design prioritizes deterministic algorithms over AI because:
 |---------|---------|---------------|-------------|
 | V1 | $0 | 0.39 s/filing | 1.70 s/filing |
 | V2 | $0 | 0.60 s/filing | 2.24 s/filing |
-| V3 (no key) | $0 | ~1.0 s/filing (LLM retry overhead) | — |
-| V3 (with key) | ~$0.001–0.005/filing (haiku-3-5) | ~0.7 s/filing | — |
+| V3 | ~$0.001–0.005/filing (haiku-3-5) | ~1.5–3.5 s/filing (network-bound) | — |
 
 Latency measured end-to-end on 60 mixed filings (folder_1 + folder_2), single process, M-series Mac. Full-filing HTML is 2–15 MB; BeautifulSoup HTML parsing dominates. The p95 outliers are very large filings (>10 MB). V2 is ~54% slower than V1 due to the extended TOC scan and fuzzy matching passes.
 
@@ -196,29 +195,37 @@ Keys starting with `_` are pipeline metadata and are skipped by the evaluator.
 
 ### Results — Dev set (folder_1, 133 non-empty GT filings)
 
-| Metric | V1 | V2 | V3 (no key) |
-|--------|----|----|-------------|
-| Item coverage | 56.7% | **90.2%** | 90.2% |
-| Token F1 | 0.538 | **0.690** | 0.690 |
-| Precision | 0.960 | 0.898 | 0.898 |
-| Recall | 0.567 | **0.741** | 0.741 |
-| Exact match | ~40% | **54.2%** | 54.2% |
-| Filing coverage | ~80% | **100%** | **100%** |
-| Latency (median) | ~0.1 s | ~0.2 s | ~0.6 s |
-| AI cost/filing | $0 | $0 | $0 (no key) |
+| Metric | V1 | V2 | V3 |
+|--------|----|----|-----|
+| Item coverage | 56.7% | **90.2%** | 84.9% |
+| Token F1 | 0.538 | 0.690 | **0.729** |
+| Precision | 0.960 | 0.898 | **0.922** |
+| Recall | 0.567 | 0.741 | **0.775** |
+| Exact match | ~40% | **54.2%** | 52.1% |
+| Latency (median) | ~0.1 s | ~0.2 s | ~1.5–3.5 s |
+| AI cost/filing | $0 | $0 | ~$0.001–0.005 |
 
-V3 equals V2 numerically without an API key (graceful degradation). With a key it should improve recall on the ~40 filings where V2 misses ≥2 required items.
+V3 (LLM-enabled) prunes weak V2 candidates, improving F1 by +0.039 and precision by +2.4pp at the cost of ~5pp lower coverage on the dev set.
 
 ### Results — Validation set (folder_2, 132 non-empty GT filings)
 
-*Full metrics pending eval job; error analysis available.*
+| Metric | V1 | V2 | V3 |
+|--------|----|----|-----|
+| Item coverage | 51.1% | **90.6%** | 82.9% |
+| Token F1 | 0.461 | 0.627 | **0.693** |
+| Precision | 0.957 | 0.875 | **0.907** |
+| Recall | 0.492 | 0.681 | **0.745** |
 
-| Metric | V1 | V2 |
-|--------|----|----|
-| Item coverage | TBD | TBD |
-| Token F1 | TBD | TBD |
-| Precision | TBD | TBD |
-| Recall | TBD | TBD |
+### Results — Held-out set (folder_3, 127 non-empty GT filings)
+
+| Metric | V1 | V2 | V3 |
+|--------|----|----|-----|
+| Item coverage | 51.4% | **90.4%** | 82.0% |
+| Token F1 | 0.467 | 0.627 | **0.693** |
+| Precision | 0.960 | 0.877 | **0.912** |
+| Recall | 0.494 | 0.682 | **0.744** |
+
+V3 val F1 (0.693) = V3 held-out F1 (0.693): no overfitting across splits.
 
 ### Error analysis — V2 on validation set (folder_2)
 
@@ -260,7 +267,7 @@ Cons: Fails on non-standard headings; can't handle filings with no structural ma
 Pros: Handles arbitrary heading styles; potentially higher recall on hard cases.  
 Cons: ~$0.01–0.10/filing (gpt-4o-mini), 1–3 s latency, non-deterministic, requires API key.
 
-**Conclusion:** V2 (pure deterministic) is the primary recommendation for production use. V3's hybrid approach — deterministic first, LLM only when V2 fails — delivers the best cost/quality tradeoff. The decision point is `unresolved_item_count ≥ 2`: this triggers LLM for ≈15–20% of filings, keeping cost low.
+**Conclusion:** V2 (pure deterministic) is the primary recommendation for cost-sensitive production use. V3's hybrid approach — deterministic first, LLM only when any required item is missing or low-confidence — delivers the best quality tradeoff: +0.066 F1 on val/held-out at ~$0.001–0.005/filing, triggering for ≈15–20% of filings.
 
 ### Decision: Workiva s32 path vs. heading-text detection
 
@@ -270,7 +277,7 @@ V1 handles only the 41.5% of filings with Workiva anchors. V2's heading_detector
 
 - How should the boundary detector handle filings where an item spans multiple sub-documents within the SGML envelope?
 - Does the extended TOC scan window (600 KB in V2 vs. 350 KB in V1) meaningfully help on large filings, or is the extra cost not worth it?
-- For V3 with an API key: what is the actual improvement in recall on the held-out set?
+- For V3 at scale: does the LLM improvement hold beyond 501 filings (WRDS API test).
 
 ---
 
@@ -280,7 +287,7 @@ V1 handles only the 41.5% of filings with Workiva anchors. V2's heading_detector
 |------|-------|--------|
 | Week 1 | Data audit, format analysis, design doc draft, V1 baseline | ✓ Done |
 | Week 2 | V2 (fuzzy + heading detection), V3 (LLM fallback), schema improvements | ✓ Done |
-| Week 3 | Validation on folder_2, freeze configs, held-out comparison on folder_3, finalize doc | In progress |
+| Week 3 | Validation on folder_2, freeze configs, held-out comparison on folder_3, finalize doc | ✓ Done |
 
 ---
 
