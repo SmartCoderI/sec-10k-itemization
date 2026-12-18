@@ -537,6 +537,7 @@
     </table>
   </div>
 
+  <div class="callout info"><strong>Filing coverage vs. item coverage:</strong> These are different metrics. <strong>Filing coverage</strong> (100% for V2/V3) = % of filings where at least one item was extracted — no filing comes back completely empty. <strong>Item coverage</strong> (90.2% for V2) = % of all individual GT (filing, item) pairs successfully extracted — some items within a filing are still missed. V1's ~80% filing coverage means ~20% of dev filings returned zero items (non-s32 filings V1 couldn't handle at all).</div>
   <div class="callout good"><strong>V3 LLM improvement:</strong> The LLM fires for any required item that is missing or below 0.65 confidence score. It trades ~8pp coverage for +3.9pp F1, +2.4pp precision, +3.4pp recall on dev; +6.6pp F1 on val/held-out. Val F1 (0.693) = held-out F1 (0.693) — no overfitting.</div>
   <div class="callout info"><strong>Precision drop V1→V2:</strong> expected — heading_detector for non-s32 filings extracts wider boundaries than precise s32 anchors. The recall gain (+17.4pp dev, +18.9pp val) far outweighs the precision loss.</div>
   <div class="callout warn"><strong>Dev vs val/held-out gap:</strong> folder_1 is 64% s32-anchor filings (easier for deterministic rules). Val/held-out are ~70% non-s32, so V2 F1 drops from 0.690 to 0.627. V3's LLM pass partially recovers this gap (+6.6pp). Val and held-out metrics are nearly identical, confirming no data leakage.</div>
