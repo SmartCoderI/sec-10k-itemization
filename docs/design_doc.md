@@ -118,8 +118,9 @@ SGML full-submission .txt
   llm_client.py            LLM classification when ≥2 required items unresolved
         │
         ▼
-  structure_reconstructor  Deduplicate by item_name, penalize TOC-zone anchors,
-                           sort by document position → FilingStructure
+  dag_reconstructor        Build a DAG: candidates are nodes, edges enforce canonical
+                           item order AND document position simultaneously.
+                           Select max-weight path → FilingStructure (V1 uses greedy)
         │
         ▼
   boundary_detector.py     Slice HTML from anchor[i] to anchor[i+1]
@@ -133,6 +134,7 @@ SGML full-submission .txt
 | Feature | V1 | V2 | V3 |
 |---------|----|----|-----|
 | Workiva s32-anchor path | ✓ | ✓ | ✓ |
+| DAG-based global reconstruction | — | ✓ | ✓ |
 | Non-s32 heading-text detection | — | ✓ | ✓ |
 | Fuzzy TOC label matching (rapidfuzz) | — | ✓ | ✓ |
 | Combined-item expansion ("Items 7 and 7A") | — | ✓ | ✓ |
